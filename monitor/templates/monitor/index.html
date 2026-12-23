@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}MemoryChecker — Real-Time Server Monitor{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="brand-title">MemoryChecker</h1>
+                <p class="brand-subtitle">
+                    <span id="host-name">{{ hostname }}</span>
+                    <span class="sep">&middot;</span>
+                    <span id="os-info">{{ os_name }}</span>
+                </p>
+            </div>
+        </div>
+
+        <div class="topbar-actions">
+            <div id="status-badge" class="status-badge is-checking" role="status" aria-live="polite">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span id="server-status">Connecting...</span>
+            </div>
+
+            <button id="toggle-poll-btn" class="btn" type="button" title="Pause or resume live updates">
+                <span id="toggle-poll-label">Pause</span>
+            </button>
+
+            <button id="refresh-btn" class="btn btn-primary" type="button" title="Refresh metrics now">
+                Refresh
+            </button>
+        </div>
+    </header>
+
+    <!-- Primary Metrics (CPU & RAM with live sparklines) -->
+    <main class="dashboard">
+        <section class="grid grid-hero" aria-label="Primary system metrics">
+            <!-- CPU Card -->
+            <article class="card card-hero">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">CPU Usage</h2>
+                        <p class="card-meta">
+                            <span id="cpu-cores">-</span> logical cores
+                            (<span id="cpu-physical-cores">-</span> physical)
+                        </p>
+                    </div>
+                    <span id="cpu-badge" class="metric-pill is-normal">Healthy</span>
+                </div>
+
+                <div class="metric-value-row">
+                    <span id="cpu-percent" class="metric-value tabular">0.0</span>
+                    <span class="metric-unit">%</span>
+                </div>
+
+                <div class="progress-track" role="progressbar" aria-label="CPU usage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="cpu-progress-track">
+                    <div id="cpu-progress" class="progress-bar is-normal"></div>
+                </div>
+
+                <div class="sparkline-wrap" aria-hidden="true">
+                    <svg id="cpu-chart" class="sparkline" viewBox="0 0 300 64" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="cpu-grad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"/>
+                                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02"/>
+                            </linearGradient>
+                        </defs>
+                        <path id="cpu-area" fill="url(#cpu-grad)" d=""></path>
+                        <path id="cpu-line" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d=""></path>
+                    </svg>
+                </div>
+            </article>
+
+            <!-- RAM Card -->
+            <article class="card card-hero">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">RAM Usage</h2>
+                        <p class="card-meta">
+                            <span id="ram-used">-</span> GB used of <span id="ram-total">-</span> GB
+                        </p>
+                    </div>
+                    <span id="ram-badge" class="metric-pill is-normal">Healthy</span>
+                </div>
+
+                <div class="metric-value-row">
+                    <span id="ram-percent" class="metric-value tabular">0.0</span>
+                    <span class="metric-unit">%</span>
+                </div>
+
+                <div class="progress-track" role="progressbar" aria-label="RAM usage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="ram-progress-track">
+                    <div id="ram-progress" class="progress-bar is-normal"></div>
+                </div>
+
+                <div class="sparkline-wrap" aria-hidden="true">
+                    <svg id="ram-chart" class="sparkline" viewBox="0 0 300 64" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="ram-grad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.35"/>
+                                <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.02"/>
+                            </linearGradient>
+                        </defs>
+                        <path id="ram-area" fill="url(#ram-grad)" d=""></path>
+                        <path id="ram-line" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d=""></path>
+                    </svg>
+                </div>
+            </article>
+        </section>
+
+        <!-- Secondary Metrics -->
+        <section class="grid grid-secondary" aria-label="Secondary system metrics">
+            <article class="card card-compact">
+                <h2 class="card-title">Available RAM</h2>
+                <div class="metric-value-row metric-value-sm">
+                    <span id="ram-available" class="metric-value tabular">-</span>
+                    <span class="metric-unit">GB</span>
+                </div>
+                <p id="ram-free-ratio" class="card-meta">Waiting for data</p>
+            </article>
+
+            <article class="card card-compact">
+                <h2 class="card-title">Swap Memory</h2>
+                <div class="metric-value-row metric-value-sm">
+                    <span id="swap-percent" class="metric-value tabular">-</span>
+                    <span class="metric-unit">%</span>
+                </div>
+                <p class="card-meta">
+                    <span id="swap-used">-</span> / <span id="swap-total">-</span> GB
+                </p>
+                <div class="progress-track progress-sm">
+                    <div id="swap-progress" class="progress-bar is-normal"></div>
+                </div>
+            </article>
+
+            <article class="card card-compact">
+                <h2 class="card-title">Disk Usage</h2>
+                <div class="metric-value-row metric-value-sm">
+                    <span id="disk-percent" class="metric-value tabular">-</span>
+                    <span class="metric-unit">%</span>
+                </div>
+                <p class="card-meta">
+                    <span id="disk-used">-</span> / <span id="disk-total">-</span> GB
+                </p>
+                <div class="progress-track progress-sm">
+                    <div id="disk-progress" class="progress-bar is-normal"></div>
+                </div>
+            </article>
+
+            <article class="card card-compact">
+                <h2 class="card-title">System Uptime</h2>
+                <div class="metric-value-row metric-value-sm">
+                    <span id="uptime" class="metric-value tabular">-</span>
+                </div>
+                <p id="load-average" class="card-meta">Load avg: N/A</p>
+            </article>
+        </section>
+
+        <!-- Error Banner -->
+        <div id="error-banner" class="error-banner" role="alert" hidden>
+            Unable to reach <code>/api/status/</code>. Retrying automatically...
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-left">
+            <span>Last updated: <strong id="last-updated" class="tabular">—</strong></span>
+        </div>
+        <div class="footer-right">
+            <label for="interval-select" class="interval-label">Refresh every</label>
+            <select id="interval-select" class="select">
+                <option value="1000">1s</option>
+                <option value="2000" selected>2s</option>
+                <option value="5000">5s</option>
+            </select>
+        </div>
+    </footer>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'monitor/js/dashboard.js' %}" data-api-url="{% url 'monitor:system-status' %}"></script>
+{% endblock %}
