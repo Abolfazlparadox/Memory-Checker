@@ -1,0 +1,20 @@
+[project]
+name = "memorychecker"
+version = "1.0.0"
+description = "Real-time server and memory monitoring dashboard built with Django and psutil."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [
+    { name = "Abolfazlparadox", email = "abolfazlmohammadshahi78@gmail.com" },
+]
+keywords = ["django", "psutil", "monitoring", "memory", "cpu", "dashboard"]
+dependencies = [
+    "django>=5.2.17",
+    "psutil>=7.2.2",
+]
+
+[project.urls]
+Homepage = "https://github.com/Abolfazlparadox/Memory-Checker"
+Repository = "https://github.com/Abolfazlparadox/Memory-Checker"
+Issues = "https://github.com/Abolfazlparadox/Memory-Checker/issues"
